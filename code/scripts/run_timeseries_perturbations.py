@@ -10,8 +10,9 @@ before constructing spatial sample covariances S_n = E_n E_n^T / T:
   TS_Indep_s10     32 independent 8-30 Hz channels, log-variance scale sigma = 1.0
   TS_Spread        Fixed spatial spreading of cortical voltages into 32 noisy channels
   TS_ArtTopo       Three 8-30 Hz artifact sources with fresh per-trial random mixing
-                   topographies on peripheral channels and 10% RMS cortical leakage
-  TS_ContactSpike  Intermittent 8x RMS bursts on three random peripheral channels/trial
+                   topographies on peripheral channels and 10% RMS amplitude (1% power) cortical leakage
+  TS_ContactSpike  Full-epoch 8x amplitude (64x variance) loose-contact surges on three
+                   uniformly sampled peripheral channels per trial (applied post-filtering)
 
 Noise amplitudes are scaled strictly from training-fold median cortical channel RMS.
 """

@@ -6,7 +6,7 @@ channel variance:
   clean      Clean M22 covariances
   tv_indep   Independent log-variance fluctuations (sigma = 1)
   tv_spread  Fixed cortical spreading into noisy peripheral channels
-  tv_leak    Cortical spreading plus 10% peripheral-to-cortical leakage
+  tv_leak    Cortical spreading plus 10% variance/power peripheral-to-cortical leakage (~31.6% RMS)
   bl_diag    8-30 Hz band-limited stationary Gaussian noise (diagonal block)
   bl_full    8-30 Hz band-limited stationary Gaussian noise (full 32x32 block)
 """
