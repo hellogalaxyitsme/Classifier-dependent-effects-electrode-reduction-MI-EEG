@@ -15,6 +15,14 @@
 | `run_transfer_mixing.py` | Cross-session transfer with a nested count, loaded re-centring, correlated augmentation |
 | `run_simulation.py` | Monte-Carlo check of Propositions 1-3 |
 | `run_controls.py` | Band-limited stationary control, size-matched random subsets for M22 and the nested count, runtime benchmark |
+| `run_weighted_within.py` | Twelve-dataset within-session evaluation of FD-MDM, PFD-MDM, JS-MDM, TS-LDA and M22 baselines |
+| `run_matched_ablation.py` | Matched twelve-dataset component ablation on identical trace-loaded tangent features |
+| `run_proposition_verification.py` | Direct Monte Carlo verification of Propositions 2 and 4 (variance, SNR, null-coordinate suppression and accuracy sweeps) |
+| `run_covariance_perturbations.py` | Five-condition covariance-level sensor-noise perturbations on clean M22 covariances (N = 129) |
+| `run_timeseries_perturbations.py` | Voltage time-series perturbations injected prior to covariance estimation (Weibo 2014 and Brandl 2020, N = 26) |
+| `run_weighted_transfer.py` | Cross-session transfer evaluation (813 pairs) under raw, unloaded re-centered and loaded re-centered regimes |
+| `run_cpu_profiling.py` | Single-threaded CPU fit time, batch prediction latency per trial and feature storage profiling |
+| `analyze_weighted_results.py` | Random-effects meta-analyses, matched participant-loss McNemar tests, ablation, perturbation and transfer summaries |
 | `analyze_controls.py` | Shared-subset interactions, fixed-count random controls, per-participant TS-LR change with M22 |
 | `analyze_conf.py` | Confirmatory hypotheses H1-H6 (frozen code) |
 | `analyze_conf_rescaled.py` | The frozen analysis applied to the unit-normalised run |

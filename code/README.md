@@ -2,7 +2,9 @@
 
 ```text
 src/mech/        Package: covariance caches (data.py), channel rankings and projections
-                 (selectors.py), decoders (decoders.py) and participant-level summaries (analysis.py)
+                 (selectors.py), baseline decoders (decoders.py), variance-weighted
+                 tangent-space estimators and dual-Woodbury LDA (weighted_decoders.py)
+                 and participant-level summaries (analysis.py)
 scripts/         Command-line entry points
 channel_info/    Channel names of every dataset in cache order (read by mech.data)
 env.sh           Project root, data directories, PYTHONPATH and thread settings

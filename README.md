@@ -23,6 +23,7 @@ analysis_plans/              Frozen confirmatory plan and addendum, with SHA-256
 docs/                        Data access, preprocessing, experiments, analysis plans and results index
 results/                     Aggregate result tables and numerical checks
 results/participant_level/   Participant-level accuracies of every experiment
+results/variance_weighted/   Variance-weighted estimator evaluations, ablations, perturbations, transfer and CPU profiling
 results/development/         Printed summaries of the development experiments
 ```
 
@@ -42,6 +43,12 @@ results/development/         Printed summaries of the development experiments
   Hartung-Knapp-Sidik-Jonkman pooling, and subset agreement between rankings.
 - Simulation of Propositions 1 to 3 and covariance augmentation of real
   recordings with independent and correlated class-independent electrodes.
+- Variance-weighted tangent-space nearest-centroid estimators (FD-MDM, PFD-MDM
+  and JS-MDM) and exact dual-Woodbury Ledoit-Wolf shrinkage LDA (TS-LDA):
+  twelve-dataset within-session evaluation (N = 502), matched trace-loaded
+  component ablation, direct Monte Carlo verification of Propositions 2 and 4,
+  covariance-level and voltage time-series sensor-noise perturbations,
+  cross-session transfer (813 pairs) and single-threaded CPU profiling.
 - Numerical checks of the normalisation floors and of the sessions excluded
   from the cross-session analyses.
 
@@ -75,6 +82,9 @@ python -m compileall -q code
 python code/scripts/run_mech.py --help
 python code/scripts/run_gaps.py --help
 python code/scripts/run_transfer_mixing.py --help
+python code/scripts/run_weighted_within.py --help
+python code/scripts/run_matched_ablation.py --help
+python code/scripts/analyze_weighted_results.py
 ```
 
 The frozen analysis code can be checked against the hashes recorded when the

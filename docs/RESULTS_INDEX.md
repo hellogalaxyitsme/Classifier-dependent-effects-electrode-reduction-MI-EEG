@@ -86,6 +86,35 @@ name says otherwise.
 - `development/A_hgd.txt`, `development/B.txt` to `development/E.txt`: printed
   summaries of experiments A to E.
 
+## Variance-weighted estimators, ablations and perturbations
+
+Stored under `results/variance_weighted/` and summarised by
+`code/scripts/analyze_weighted_results.py`:
+
+- `within_session_dev_raw.csv.gz`, `within_session_eval_raw.csv.gz`,
+  `within_session_12dataset_summary.csv`: twelve-dataset within-session
+  classification accuracies across all 502 participants (seeds 42-44).
+- `matched_ablation12_raw.csv.gz`, `matched_ablation12_summary.csv`: matched
+  twelve-dataset estimator ablation on identical trace-loaded covariances and
+  single training Riemannian mean, plus development M22 TS-LR baselines.
+- `proposition_verification.csv`, `synthetic_accuracy_sigma.csv`: direct Monte
+  Carlo verification of Propositions 2 and 4 (empirical nuisance variance,
+  normalized informative margin, null-coordinate suppression and accuracy
+  across sigma, q, n_tr and finite-sample cross-covariance sweeps).
+- `covariance_perturbations_raw.csv.gz`, `covariance_perturbations_summary.csv`:
+  five-condition 32-channel covariance-level sensor-noise perturbations on
+  clean M22 covariances (N = 129).
+- `timeseries_perturbations_raw.csv.gz`, `timeseries_perturbations_summary.csv`:
+  voltage time-series perturbations injected prior to spatial covariance
+  estimation on Weibo 2014 and Brandl 2020 (N = 26).
+- `cross_session_raw_and_exact_rc.csv.gz`, `cross_session_loaded_rc.csv.gz`,
+  `cross_session_summary.csv`: cross-session transfer across five cohorts
+  (813 pairs) under raw transfer, exact unloaded re-centering and 1e-6-loaded
+  re-centering.
+- `cpu_profiling_raw.csv`, `cpu_profiling_summary.csv`: single-threaded CPU fit
+  time and batch prediction latency per trial on Cho 2017 (64 ch) and HGD
+  (128 ch).
+
 ## Participant-level results
 
 `participant_level/<code>_<dataset>.csv.gz` holds one row per participant and
