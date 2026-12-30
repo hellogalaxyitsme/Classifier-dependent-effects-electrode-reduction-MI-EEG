@@ -46,9 +46,10 @@ results/development/         Printed summaries of the development experiments
 - Variance-weighted tangent-space nearest-centroid estimators (FD-MDM, PFD-MDM
   and JS-MDM) and exact dual-Woodbury Ledoit-Wolf shrinkage LDA (TS-LDA):
   twelve-dataset within-session evaluation (N = 502), matched trace-loaded
-  component ablation, direct Monte Carlo verification of Propositions 2 and 4,
-  covariance-level and voltage time-series sensor-noise perturbations,
-  cross-session transfer (813 pairs) and single-threaded CPU profiling.
+  component ablation, Monte Carlo numerical evaluation of Propositions 2 and 4
+  with OAS shrinkage diagnostics, covariance-level and voltage time-series
+  sensor-noise perturbations, cross-session transfer (813 pairs) and
+  single-threaded CPU profiling.
 - Numerical checks of the normalisation floors and of the sessions excluded
   from the cross-session analyses.
 

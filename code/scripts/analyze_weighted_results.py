@@ -49,6 +49,20 @@ def random_effects_pool(diffs_list):
     return dict(k=k, mu_dl=mu_dl, ci_dl=ci_dl, p_dl=p_dl, mu_reml=mu_reml, ci_hk=ci_hk, p_hk=p_hk)
 
 
+def holm_adjust(pvals):
+    """Holm step-down adjusted p-values for a family of two-sided p-values."""
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    order = np.argsort(p)
+    adj = np.empty(m, dtype=float)
+    running_max = 0.0
+    for rank, idx in enumerate(order):
+        val = min(1.0, (m - rank) * p[idx])
+        running_max = max(running_max, val)
+        adj[idx] = running_max
+    return adj
+
+
 def exact_mcnemar(a: np.ndarray, b: np.ndarray):
     """Exact two-sided McNemar binomial test on paired binary indicators a, b."""
     n10 = int(np.sum((a == 1) & (b == 0)))
@@ -98,14 +112,18 @@ def main():
     all_ds = sorted(all12["dataset"].unique())
     print(f"=== TWELVE-DATASET WITHIN-SESSION SUMMARY (N = {len(all12)}) ===")
     for col in ("MDM_M22", "PW_tMDM_sqrt", "FD_MDM", "PFD_MDM", "JS_MDM", "TS_LDA_O", "TSLR", "TSLR_M22"):
-        diffs = []
+        diffs, pvals = [], []
         for ds in all_ds:
             sub = all12[all12["dataset"] == ds]
             d = (sub[col] - sub["MDM"]).dropna().values
             if len(d) >= 2:
                 diffs.append(d)
+                pvals.append(float(stats.ttest_1samp(d, 0.0).pvalue))
         r = random_effects_pool(diffs)
-        print(f"  {col:12s} vs MDM (k={r['k']:2d}): DL {r['mu_dl']:+6.2f} [{r['ci_dl'][0]:+6.2f}, {r['ci_dl'][1]:+6.2f}] | "
+        pholm = holm_adjust(pvals)
+        n_sig = int(np.sum(pholm < 0.05))
+        print(f"  {col:12s} vs MDM (k={r['k']:2d}, Holm<0.05: {n_sig:2d}/{r['k']:2d}, max p_Holm={pholm.max():.4f}): "
+              f"DL {r['mu_dl']:+6.2f} [{r['ci_dl'][0]:+6.2f}, {r['ci_dl'][1]:+6.2f}] | "
               f"HKSJ {r['mu_reml']:+6.2f} [{r['ci_hk'][0]:+6.2f}, {r['ci_hk'][1]:+6.2f}]")
 
     print("\n=== MATCHED PARTICIPANT-LEVEL ACCURACY REDUCTIONS (N = 483) ===")
@@ -149,16 +167,31 @@ def main():
         vals = [f"{c}={cur[c].mean():5.2f}" if cond == "TS_Clean" else f"{c}={(cur[c]-cl[c]).mean():+5.2f}" for c in tcols]
         print(f"  {cond:16s}: " + "  ".join(vals))
 
-    print("\n=== LOADED BATCH RE-CENTERED CROSS-SESSION TRANSFER (JS-MDM vs TS-LR) ===")
+    print("\n=== LOADED BATCH RE-CENTERED CROSS-SESSION TRANSFER (JS-MDM vs TS-LR, HOLM k=3) ===")
     x_l = pd.read_csv(res_dir / "cross_session_loaded_rc.csv.gz")
+    rows_xs = []
     for ds in ("lee2019_2s", "yang2025", "stieger2021"):
         sub = x_l[x_l["dataset"] == ds].groupby("subject")[["MDM", "MDM_M22", "JS_MDM", "TSLR", "TSLR_M22"]].mean() * 100.0
         d = (sub["JS_MDM"] - sub["TSLR"]).values
         se = np.std(d, ddof=1) / np.sqrt(len(d))
         ci = stats.t.ppf(0.975, df=len(d) - 1) * se
         _, p = stats.ttest_1samp(d, 0.0)
+        rows_xs.append((ds, len(d), sub["JS_MDM"].mean(), sub["TSLR"].mean(), d.mean(), ci, float(p)))
+    ph_xs = holm_adjust([r[6] for r in rows_xs])
+    for (ds, n_s, js_m, ts_m, dm, ci, pv), ph in zip(rows_xs, ph_xs):
+        print(f"  {ds:12s} (n={n_s:2d}): JS={js_m:5.2f}  TS-LR={ts_m:5.2f}  "
+              f"diff={dm:+5.2f} [{dm-ci:+5.2f}, {dm+ci:+5.2f}] p={pv:.2e} p_Holm={ph:.2e}")
+
+    print("\n=== EXACT UNLOADED RE-CENTERED CROSS-SESSION TRANSFER (HGD & BNCI) ===")
+    x_u = pd.read_csv(res_dir / "cross_session_raw_and_exact_rc.csv.gz")
+    for ds in ("hgd_runs", "bnci2014_001"):
+        sub = x_u[(x_u["dataset"] == ds) & (x_u["mode"] == "rc")].groupby("subject")[["JS_MDM", "TSLR"]].mean() * 100.0
+        d = (sub["JS_MDM"] - sub["TSLR"]).values
+        se = np.std(d, ddof=1) / np.sqrt(len(d))
+        ci = stats.t.ppf(0.975, df=len(d) - 1) * se
+        _, p = stats.ttest_1samp(d, 0.0)
         print(f"  {ds:12s} (n={len(d):2d}): JS={sub['JS_MDM'].mean():5.2f}  TS-LR={sub['TSLR'].mean():5.2f}  "
-              f"diff={d.mean():+5.2f} [{d.mean()-ci:+5.2f}, {d.mean()+ci:+5.2f}] p={p:.2e}")
+              f"diff={d.mean():+5.2f} [{d.mean()-ci:+5.2f}, {d.mean()+ci:+5.2f}] p={p:.4f}")
 
 
 if __name__ == "__main__":
